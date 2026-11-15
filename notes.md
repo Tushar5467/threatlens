@@ -147,7 +147,39 @@ BENIGN represents normal network traffic that does not contain any detected atta
 **Problems I hit and how I fixed them**
 - Created files in the wrong folder (nested src/notebooks folders) -> moved them to the right place and checked the path in the breadcrumb.
 
-ddff
+## Day 5: Baseline models and evaluation
+
+**What I did**
+- Trained two baselines on the training set and evaluated them on the test set (54,838 rows)
+- Logistic Regression (on scaled features) and Random Forest, 200 trees (on unscaled features)
+- Both are plain baselines: no tuning, no class weights, no SMOTE yet
+- Wrote one reusable evaluate() function in src/evaluate.py, so every model is measured the same way
+
+**Results**
+| Model | Accuracy | Macro-F1 | Macro PR-AUC | Macro ROC-AUC |
+|---|---|---|---|---|
+| Logistic Regression | 0.9747 | 0.8331 | 0.8660 | 0.9838 |
+| Random Forest | 0.9987 | 0.9790 | 0.9937 | ~1.0 |
+
+**What I noticed**
+- Logistic Regression has 97.5% accuracy but only 0.83 macro-F1. Why: (accuracy is dominated by the big classes, so it hides the weak ones)
+- Logistic Regression struggles with Bot (recall 0.39, many predicted as Benign or Port Scan) and Other (F1 0.375)
+- Random Forest fixes most of this: Bot F1 0.55 -> 0.97, Web Attack F1 0.86 -> 0.99
+- Why I think Random Forest does better: (trees can learn non-linear patterns, Logistic Regression only draws straight boundaries)
+- ROC-AUC vs PR-AUC: for Bot with Logistic Regression, ROC-AUC is 0.993 but PR-AUC is only 0.627. Why: (ROC looks good when there are many negatives; PR-AUC shows the real precision/recall trade-off for rare classes)
+- - Which classes get confused: Almost all errors are attacks predicted as Benign, mainly Bot, Web Attack, and Other. Logistic Regression misses 34% of Bot (as Benign) and 27% (as Port Scan), and 56% of Other. Random Forest fixes almost all of this; only Other (2 of 9 rows) and 3% of Bot are still predicted as Benign. DDoS, DoS, and Port Scan are easy for both models. Likely reason: Bot, Web Attack, and Other have few examples and look like normal traffic.
+
+**Cautions (limitations)**
+- "Other" has only 9 test rows, so its scores can't be trusted
+- Scores are very high. Possible reasons: (a 2017 lab dataset, and a random split puts very similar flows from the same attack on both sides). Real-world performance would likely be lower.
+- These are baselines. I only claim improvements after comparing on the same test set.
+
+**Concepts I learned**
+- Precision: (of the flows I called an attack, how many really were)
+- Recall: (of the real attacks, how many did I catch)
+- Macro-F1: (average F1 across classes, so small classes count equally)
+- Confusion matrix normalized by row: (each row sums to 1, so tiny classes are readable)
+
 
 
 
