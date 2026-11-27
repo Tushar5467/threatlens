@@ -179,7 +179,7 @@ BENIGN represents normal network traffic that does not contain any detected atta
 - Recall: (of the real attacks, how many did I catch)
 - Macro-F1: (average F1 across classes, so small classes count equally)
 - Confusion matrix normalized by row: (each row sums to 1, so tiny classes are readable)
-
+hh
 
 
 
