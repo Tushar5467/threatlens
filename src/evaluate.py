@@ -73,3 +73,16 @@ def evaluate(name, model, X_test, y_test, fig_dir="../results/figures", res_dir=
     print(per_class)
     print({k: (round(v, 4) if isinstance(v, float) else v) for k, v in summary.items()})
     return summary, per_class
+
+class NamedModel:
+    """Wraps a model trained on encoded labels (0..7) so evaluate() sees class names."""
+    def __init__(self, model, label_encoder):
+        self.model = model
+        self.le = label_encoder
+        self.classes_ = label_encoder.classes_
+
+    def predict(self, X):
+        return self.le.inverse_transform(self.model.predict(X))
+
+    def predict_proba(self, X):
+        return self.model.predict_proba(X)
