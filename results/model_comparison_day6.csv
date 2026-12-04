@@ -1,0 +1,6 @@
+model,accuracy,macro_f1,weighted_f1,macro_pr_auc,macro_roc_auc
+logistic_regression,0.9747,0.8331,0.9737,0.866,0.9838
+random_forest,0.9987,0.979,0.9987,0.9937,1.0
+xgboost_plain,0.9994,0.997,0.9994,0.9989,1.0
+xgboost_class_weights,0.9993,0.9972,0.9993,0.9989,1.0
+xgboost_smote,0.9993,0.9968,0.9993,0.9991,1.0

@@ -174,12 +174,55 @@ BENIGN represents normal network traffic that does not contain any detected atta
 - Scores are very high. Possible reasons: (a 2017 lab dataset, and a random split puts very similar flows from the same attack on both sides). Real-world performance would likely be lower.
 - These are baselines. I only claim improvements after comparing on the same test set.
 
+
+## Day 6: XGBoost, class weights, SMOTE
+
+**What I did**
+- Trained 3 versions of XGBoost (300 trees, depth 6, learning rate 0.1) and compared them with the two baselines on the same test set
+- Plain XGBoost
+- XGBoost with class weights: mistakes on rare classes cost more (Bot 17.6, Web Attack 16, Other 721.5, Benign 0.57)
+
+: "Class weights give rare classes a larger penalty for mistakes, so the model doesn't ignore them. Weight = total rows / (number of classes × class rows)."
+
+
+- XGBoost with SMOTE: classes below 3,000 rows were raised to 3,000 with synthetic rows, on the training set only
+- Labels were converted to numbers 0-7 for XGBoost, and a NamedModel wrapper converts them back so evaluate() works the same for all models
+
+
+**Results**
+| Model | Macro-F1 |
+|---|---|
+| Logistic Regression | 0.833 |
+| Random Forest | 0.979 |
+| XGBoost plain | 0.997 |
+| XGBoost + class weights | 0.997 |
+| XGBoost + SMOTE | 0.997 |
+
+
 **Concepts I learned**
 - Precision: (of the flows I called an attack, how many really were)
 - Recall: (of the real attacks, how many did I catch)
 - Macro-F1: (average F1 across classes, so small classes count equally)
 - Confusion matrix normalized by row: (each row sums to 1, so tiny classes are readable)
 
+
+| XGBoost + SMOTE | 0.997 |
+
+**What I noticed**
+- XGBoost is better than Random Forest, but the gap is mostly the "Other" class, which has only 9 test rows. On Bot (F1 0.974 -> 0.989) and Web Attack (0.987 -> 0.990) the gain is small.
+- Class weights and SMOTE gave no measurable improvement; all three XGBoost versions tie. Why I think so: (XGBoost already handles this data well, so there was little left to fix)
+- Difference between XGBoost and Random Forest: (XGBoost builds trees one after another, each correcting the previous; Random Forest builds independent trees that vote)
+- What SMOTE does: (creates synthetic rows by interpolating between a real row and its neighbors)
+- Why SMOTE is only applied to the training set: (otherwise synthetic copies leak into the test set and the scores become unrealistic)
+
+**Decision**
+- All three XGBoost versions tie, so I will use the simplest one (plain XGBoost) unless Day 7 cross-validation shows a real difference
+- I decided this rule before seeing more results, so the choice isn't made to chase a number
+
+**Cautions (limitations)**
+- "Other" has 9 test rows and about 38 training rows, so its scores can't be trusted, even with class weights or SMOTE
+- Scores are very close to perfect. Possible reason: (attack tools produce many nearly identical flows, and a random split puts similar flows in both train and test). Real-world performance would likely be lower.
+- Differences of 0.001-0.003 are within run-to-run noise, so I call those models "comparable"
 
 
 

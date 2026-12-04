@@ -1,0 +1,35 @@
+,Label,Label_fine,predicted,confidence
+138597,DoS,DoS Hulk,Port Scan,0.749
+193736,DoS,DoS Slowhttptest,Web Attack,0.54
+229735,Port Scan,PortScan,Benign,0.997
+25020,Benign,BENIGN,Bot,1.0
+61661,Bot,Bot,Benign,0.806
+43271,Benign,BENIGN,DoS,0.991
+273515,Web Attack,Web Attack - Sql Injection,DoS,0.902
+135715,DoS,DoS Hulk,Benign,0.868
+60013,Bot,Bot,Benign,0.88
+16956,Benign,BENIGN,Port Scan,0.997
+54120,Benign,BENIGN,DoS,1.0
+19389,Benign,BENIGN,Port Scan,0.996
+260076,Port Scan,PortScan,DoS,0.855
+201165,DoS,DoS slowloris,Web Attack,0.873
+24544,Benign,BENIGN,Bot,1.0
+11760,Benign,BENIGN,DoS,0.71
+274140,Web Attack,Web Attack - XSS,DoS,0.419
+9528,Benign,BENIGN,Bot,0.985
+58067,Benign,BENIGN,Port Scan,0.993
+7291,Benign,BENIGN,Port Scan,0.999
+44940,Benign,BENIGN,DoS,0.996
+48467,Benign,BENIGN,Bot,0.994
+14457,Benign,BENIGN,Bot,0.944
+226274,Port Scan,PortScan,DoS,0.999
+21113,Benign,BENIGN,Web Attack,0.788
+239899,Port Scan,PortScan,Web Attack,1.0
+24648,Benign,BENIGN,Bot,0.993
+52497,Benign,BENIGN,DDoS,0.646
+49252,Benign,BENIGN,Bot,0.995
+273705,Web Attack,Web Attack - XSS,DoS,0.792
+202043,DoS,DoS slowloris,Web Attack,0.817
+256019,Port Scan,PortScan,DoS,0.762
+225592,Port Scan,PortScan,DoS,0.788
+258748,Port Scan,PortScan,Web Attack,0.833
