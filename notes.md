@@ -222,7 +222,7 @@ BENIGN represents normal network traffic that does not contain any detected atta
 **Cautions (limitations)**
 - "Other" has 9 test rows and about 38 training rows, so its scores can't be trusted, even with class weights or SMOTE
 - Scores are very close to perfect. Possible reason: (attack tools produce many nearly identical flows, and a random split puts similar flows in both train and test). Real-world performance would likely be lower.
-- Differences of 0.001-0.003 are within run-to-run noise, so I call those models "comparable"
+- Differences of 0.001-0.003 are within run-to-run noise, so I call those models "comparable
 
 
 
