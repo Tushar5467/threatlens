@@ -224,6 +224,55 @@ BENIGN represents normal network traffic that does not contain any detected atta
 - Scores are very close to perfect. Possible reason: (attack tools produce many nearly identical flows, and a random split puts similar flows in both train and test). Real-world performance would likely be lower.
 - Differences of 0.001-0.003 are within run-to-run noise, so I call those models "comparable
 
+## Day 7: Tuning, error analysis, final model
+
+**What I did**
+- Tuned XGBoost with RandomizedSearchCV: 10 random combinations of 6 settings (n_estimators, max_depth, learning_rate, subsample, colsample_bytree, min_child_weight), scored with 3-fold stratified CV on the training set only (9.1 min)
+- Decision rule, written before running: use the tuned model only if its CV macro-F1 beats the default by more than the default's standard deviation
+- Trained the final model on the full training set and tested it once on the test set
+- Studied the errors by original attack type (Label_fine)
+
+**Tuning results**
+- Best tuned CV macro-F1: 0.9894 (std 0.0068). The next four candidates: 0.9872-0.9876
+- The candidates differ by about 0.002, but the std between folds is 0.006-0.010, so no setting is clearly better
+- Decision: kept plain XGBoost (the final model's test scores are identical to plain XGBoost)
+- What is a hyperparameter: (a setting chosen before training, like tree depth)
+- What is cross-validation: (train and score on rotating parts of the training data to get a stable estimate)
+- Why tune on the training set only: (so the test score stays honest)
+
+**Final model (test set)**
+| Metric | Value |
+|---|---|
+| Accuracy | 0.9994 |
+| Macro-F1 | 0.997 |
+| Macro PR-AUC | 0.9989 |
+| Errors | 34 of 54,838 flows (0.062%) |
+
+**Error analysis (34 errors)**
+- 17 Benign flows flagged as attacks (false alarms): Bot 7, DoS 4, Port Scan 4, DDoS 1, Web Attack 1
+- 7 Port Scan flows misclassified (DoS 4, Web Attack 2, Benign 1)
+- 3 slow DoS flows (slowloris 2, Slowhttptest 1) called Web Attack
+- 3 Web Attack flows (XSS 2, SQL Injection 1) called DoS
+- 4 attacks missed as Benign (Bot 2, DoS Hulk 1, Port Scan 1)
+- Finding: more false alarms (17) than missed attacks (4), unlike the Day 5 baselines. Why this matters: (a false alarm costs analyst time, a miss lets an attack through)
+- Hypothesis (not proven): slow DoS attacks and web attacks are both HTTP traffic, so they look alike. I will check with SHAP on Day 9.
+- Wrong predictions have lower average confidence (0.88) than correct ones (about 1.0). A confidence threshold might flag uncertain flows, but I haven't tested this yet.
+
+**Cautions (limitations)**
+- Classes with fewer than 10 test flows (SQL Injection n=1, Heartbleed n=2, Infiltration n=7) can't be judged; they are left out of the error chart
+- CV macro-F1 (0.989) is lower than test macro-F1 (0.997). Likely reason: ("Other" has only about 13 rows per CV fold, so one error swings the score)
+- I looked at the test set on Days 5 and 6 when comparing models, so the final 0.997 is slightly optimistic
+- The dataset is easy: (attack tools produce many near-identical flows, and a random split puts similar flows in both train and test). Real traffic would likely score lower.
+
+**Comparison of all models (macro-F1)**
+- Logistic Regression 0.833, Random Forest 0.979, XGBoost plain 0.997, XGBoost + class weights 0.997, XGBoost + SMOTE 0.997, final model 0.997
+
+**Problems I hit and how I fixed them**
+- *.csv in .gitignore hid my results tables -> added !results/*.csv so the small result files are tracked and data stays ignored
+- Error chart showed 100% for SQL Injection, which is only 1 flow -> filtered the chart to classes with at least 10 test flows
+- (anything else that went wrong today)
+
+
 
 
 
