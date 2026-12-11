@@ -273,6 +273,54 @@ BENIGN represents normal network traffic that does not contain any detected atta
 - (anything else that went wrong today)
 
 
+## Day 8: Anomaly detection
 
+**What I did**
+- Trained two anomaly detectors on benign training flows only: Isolation Forest (300 trees) and Local Outlier Factor (20 neighbors, trained on a 20,000-row sample because it is slow)
+- Held out 20% of the benign training flows as a calibration set the detectors never saw, and set the thresholds from it (95th and 99th percentile), so the test set was not used to choose thresholds
+- Scored the test set and measured ROC-AUC, PR-AUC, precision, recall, and false alarm rate
+- Why benign only: (anomaly detection learns what normal looks like and flags what doesn't fit, so it needs no attack labels and could catch unseen attacks)
+
+**Results**
+| | ROC-AUC | PR-AUC (test mix) | PR-AUC (2% attacks) |
+|---|---|---|---|
+| Isolation Forest | 0.771 | 0.903 | 0.060 |
+| Local Outlier Factor | 0.857 | 0.938 | 0.102 |
+
+| Detector, threshold | Recall | False alarm rate |
+|---|---|---|
+| Isolation Forest, 95% | 25.7% | 5.2% |
+| Isolation Forest, 99% | 5.6% | 1.1% |
+| LOF, 95% | 41.0% | 5.2% |
+| LOF, 99% | 2.4% | 1.2% |
+
+- Planned false alarm rates (5% and 1%) matched the test set (5.2% and 1.1%), so choosing thresholds from benign calibration data worked
+
+**What I noticed**
+- My test set is about 78% attacks, because I capped the Benign rows. Why this matters: (a random detector already gets PR-AUC about 0.78, so the test-mix numbers look better than they are)
+- With only 2% attacks (my illustrative choice, not a measured value), precision at the 95% threshold falls to about 9-14%. Why: (false alerts come from 98% of the traffic, so they outnumber true alerts)
+- The two detectors catch different attacks: Isolation Forest finds slow DoS (slowloris 52.7%, Slowhttptest 24.4%, Hulk 12.4%); LOF finds SSH-Patator (15.4%) and Web Attack - Brute Force (14.9%)
+- Neither finds Bot, FTP-Patator, or Port Scan (all under 1%)
+- DDoS is flagged less often than Benign. Hypothesis (not proven): (thousands of near-identical flows form a dense cluster, so they don't look like outliers). Anomalous does not mean malicious.
+- Second-opinion test: the classifier missed 4 attacks and Isolation Forest flagged 0 of them. Flows the classifier called Benign but the detector flagged: 130, all of them normal flows (0 attacks). So the detector adds nothing on top of the classifier here.
+
+**Decision**
+- In the dashboard the detector appears as an "unusualness score" next to the classifier's verdict, not as a threat decision
+
+**Cautions (limitations)**
+- Only 4 missed attacks, so that test is small
+- Never tested on attack types the classifier hasn't seen. Future work: leave-one-attack-out experiment.
+- LOF was trained on a 20,000-row sample only
+- Classes with fewer than 10 test flows (Infiltration, Heartbleed, SQL Injection) can't be judged
+
+**Concepts I learned**
+- Supervised vs unsupervised: (supervised learns from labeled examples of every class; unsupervised learns structure without labels)
+- Isolation Forest: (random splits isolate unusual flows in fewer steps)
+- Local Outlier Factor: (a flow in a sparse spot surrounded by dense neighbors is suspicious)
+- Why thresholds come from held-out benign data: (so test results stay honest)
+
+**Problems I hit and how I fixed them**
+- Notebook was created inside a nested notebooks folder, so ../models failed -> moved it to the real notebooks folder
+- (anything else that went wrong today)
 
 

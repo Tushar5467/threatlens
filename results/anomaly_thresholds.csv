@@ -1,0 +1,5 @@
+model,threshold_rule,precision,recall,f1,false_alarm_rate,precision_at_2pct_attacks
+isolation_forest,95% of benign below,0.9468,0.2573,0.4047,0.0516,0.0925
+isolation_forest,99% of benign below,0.9483,0.0557,0.1051,0.0108,0.0848
+local_outlier_factor,95% of benign below,0.9658,0.4103,0.5759,0.0519,0.1422
+local_outlier_factor,99% of benign below,0.8781,0.0239,0.0465,0.0118,0.0246

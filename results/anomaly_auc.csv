@@ -1,0 +1,3 @@
+model,roc_auc,pr_auc_on_test_mix,pr_auc_at_2pct_attacks
+isolation_forest,0.771,0.903,0.0601
+local_outlier_factor,0.8567,0.938,0.1022
